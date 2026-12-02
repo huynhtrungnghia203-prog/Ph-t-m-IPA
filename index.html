@@ -1,2 +1,76 @@
 # Ph-t-m-IPA
 Giúp bạn biết được cách phát âm của bảng IPA
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trang vuốt lên xuống</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      text-align: center;
+    }
+    .box {
+      min-height: 75vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      border-bottom: 1px solid #374151;
+    }
+    .box:nth-child(2) { background: #1e293b; }
+    .box:nth-child(3) { background: #0f172a; }
+    .box:nth-child(4) { background: #172554; }
+    h1, h2 { margin: 0 0 12px; }
+    p { color: #cbd5e1; max-width: 420px; }
+    button {
+      margin-top: 16px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Phần 1</h1>
+    <p>Hãy dùng ngón tay vuốt lên hoặc cuộn chuột xuống để đi tiếp.</p>
+    <button onclick="bip()">Bấm kêu thử</button>
+  </div>
+
+  <div class="box">
+    <h2>Phần 2</h2>
+    <p>Nội dung dài nhiều phần thì trang web tự động có thanh cuộn và cho vuốt lên xuống.</p>
+  </div>
+
+  <div class="box">
+    <h2>Phần 3</h2>
+    <p>Bạn có thể sửa chữ, thêm thẻ hoặc đổi màu nền tùy thích.</p>
+  </div>
+
+  <div class="box">
+    <h2>Phần 4 (Cuối trang)</h2>
+    <p>Vuốt lên để quay lại đầu trang.</p>
+    <button onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">Lên đầu trang</button>
+  </div>
+
+  <script>
+    function bip() {
+      const c = new (window.AudioContext || window.webkitAudioContext)();
+      const o = c.createOscillator();
+      o.connect(c.destination);
+      o.start();
+      o.stop(c.currentTime + 0.15);
+    }
+  </script>
+</body>
+</html>

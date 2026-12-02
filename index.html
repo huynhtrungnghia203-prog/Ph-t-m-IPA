@@ -20,132 +20,105 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
     .card { border: 1.5px solid #000; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
     .card.sel { outline: 3px solid #000; }
-    .sym { font-size: 22px; font-weight: bold; margin-bottom: 6px; }
-    .tip { font-size: 14px; margin-bottom: 10px; }
-    .hide { display: none; }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <header>
-      <h1>BẢNG 44 ÂM IPA</h1>
-    </header>
-    <div class="ai">TOÀN BỘ NỘI DUNG TRONG ĐÂY ĐỀU ĐƯỢC LÀM BỞI AI (GEMINI)</div>
-    <div class="bar">
-      <button id="spd" onclick="setSpd()">Tốc độ: 1.0x</button>
-      <button onclick="stopA()">Dừng</button>
-    </div>
-    <nav class="tabs">
-      <button class="tab on" onclick="filt('all',this)">Tất cả (44)</button>
-      <button class="tab" onclick="filt('short',this)">Ngắn (7)</button>
-      <button class="tab" onclick="filt('long',this)">Dài (5)</button>
-      <button class="tab" onclick="filt('dip',this)">Đôi (8)</button>
-      <button class="tab" onclick="filt('cons',this)">Phụ âm (24)</button>
-    </nav>
-    <main id="box"></main>
-    <div class="ai">TOÀN BỘ NỘI DUNG TRONG ĐÂY ĐỀU ĐƯỢC LÀM BỞI AI (GEMINI)</div>
-  </div>
-    <script>
+    .sym { font-size: 22px; font-weight: bold; margin-bottom
+      <script>
+    const synth = window.speechSynthesis || null;
     const spdBtn = document.getElementById("spd");
-    let rate = 1.0, ctx = null;
-
-    const TONES = {
-      "short-i":[420,480,0.14,"sine"],"short-e":[360,340,0.16,"triangle"],"short-ae":[520,450,0.18,"triangle"],
-      "short-v":[310,280,0.14,"triangle"],"short-u":[290,310,0.14,"sine"],"short-o":[340,290,0.15,"triangle"],"schwa":[270,250,0.12,"sine"],
-      "long-i":[440,500,0.36,"sine"],"long-a":[500,430,0.38,"triangle"],"long-o":[320,270,0.38,"triangle"],
-      "long-u":[260,285,0.38,"sine"],"long-er":[300,295,0.38,"triangle"],
-      "dip-ei":[350,490,0.28,"triangle"],"dip-ai":[460,510,0.30,"triangle"],"dip-oi":[300,480,0.30,"triangle"],"dip-au":[450,280,0.30,"triangle"],
-      "dip-ou":[280,260,0.28,"sine"],"dip-ia":[430,270,0.30,"sine"],"dip-ea":[360,260,0.30,"triangle"],"dip-ua":[290,260,0.30,"sine"],
-      "cons-p":[190,120,0.08,"square"],"cons-b":[150,110,0.12,"sawtooth"],"cons-t":[950,650,0.08,"square"],"cons-d":[170,130,0.12,"sawtooth"],
-      "cons-k":[720,420,0.09,"square"],"cons-g":[145,115,0.13,"sawtooth"],"cons-tf":[850,480,0.16,"square"],"cons-d3":[180,135,0.18,"sawtooth"],
-      "cons-f":[2400,1900,0.18,"sawtooth"],"cons-v":[220,170,0.20,"sawtooth"],"cons-theta":[2600,2100,0.18,"sawtooth"],"cons-eth":[210,165,0.20,"sawtooth"],
-      "cons-s":[4200,3800,0.22,"sawtooth"],"cons-z":[380,320,0.22,"sawtooth"],"cons-sh":[2800,2200,0.24,"sawtooth"],"cons-zh":[260,210,0.24,"sawtooth"],
-      "cons-h":[900,600,0.15,"sine"],"cons-m":[200,195,0.22,"sine"],"cons-n":[230,220,0.22,"sine"],"cons-ng":[185,175,0.24,"sine"],
-      "cons-l":[310,340,0.20,"sine"],"cons-r":[250,230,0.22,"triangle"],"cons-j":[410,460,0.16,"sine"],"cons-w":[260,310,0.16,"sine"]
-    };
+    let rate = 1.0, voices = [];
 
     const GROUPS = [
       { id: "short", t: "I. Nguyên âm ngắn (7)", a: [
-        ["short-i","/ɪ/","Ngắn, dứt khoát, miệng hơi mở."],["short-e","/e/","Miệng mở vừa, lưỡi hạ thấp hơn /ɪ/."],
-        ["short-ae","/æ/","Miệng mở rộng, đè nhẹ lưỡi."],["short-v","/ʌ/","Ngắn, gọn, thả lỏng giữa miệng."],
-        ["short-u","/ʊ/","Ngắn, tròn môi nhẹ, không kéo dài."],["short-o","/ɒ/","Ngắn, mở miệng rộng, tròn môi nhẹ."],
-        ["schwa","/ə/","Âm e ngược: nhẹ, ngắn, không nhấn."]
+        ["short-i","/ɪ/","bit","Ngắn, dứt khoát, miệng hơi mở."],
+        ["short-e","/e/","bed","Miệng mở vừa, lưỡi hạ thấp hơn /ɪ/."],
+        ["short-ae","/æ/","cat","Miệng mở rộng, đè nhẹ lưỡi."],
+        ["short-v","/ʌ/","cup","Ngắn, gọn, thả lỏng giữa miệng."],
+        ["short-u","/ʊ/","book","Ngắn, tròn môi nhẹ, không kéo dài."],
+        ["short-o","/ɒ/","hot","Ngắn, mở miệng rộng, tròn môi nhẹ."],
+        ["schwa","/ə/","a","Âm e ngược: nhẹ, ngắn, không nhấn."]
       ]},
       { id: "long", t: "II. Nguyên âm dài (5)", a: [
-        ["long-i","/iː/","Kéo dài hơi, khóe miệng hơi căng."],["long-a","/ɑː/","Kéo dài hơi, mở rộng miệng, lưỡi hạ sâu."],
-        ["long-o","/ɔː/","Kéo dài hơi, tròn môi rõ hơn /ɒ/."],["long-u","/uː/","Kéo dài hơi, chu môi tròn về trước."],
-        ["long-er","/ɜː/","Kéo dài hơi, giữ lưỡi ở vị trí giữa."]
+        ["long-i","/iː/","see","Kéo dài hơi, khóe miệng hơi căng."],
+        ["long-a","/ɑː/","father","Kéo dài hơi, mở rộng miệng, lưỡi hạ sâu."],
+        ["long-o","/ɔː/","law","Kéo dài hơi, tròn môi rõ hơn /ɒ/."],
+        ["long-u","/uː/","blue","Kéo dài hơi, chu môi tròn về trước."],
+        ["long-er","/ɜː/","her","Kéo dài hơi, giữ lưỡi ở vị trí giữa."]
       ]},
       { id: "dip", t: "III. Nguyên âm đôi (8)", a: [
-        ["dip-ei","/eɪ/","Trượt mượt từ /e/ sang /ɪ/."],["dip-ai","/aɪ/","Trượt từ âm mở sang /ɪ/."],
-        ["dip-oi","/ɔɪ/","Trượt từ /ɔ/ sang /ɪ/."],["dip-au","/aʊ/","Trượt từ âm mở sang /ʊ/."],
-        ["dip-ou","/əʊ/","Trượt nhẹ từ /ə/ sang /ʊ/."],["dip-ia","/ɪə/","Trượt từ /ɪ/ sang /ə/."],
-        ["dip-ea","/eə/","Trượt từ /e/ sang /ə/."],["dip-ua","/ʊə/","Trượt từ /ʊ/ sang /ə/."]
+        ["dip-ei","/eɪ/","say","Trượt mượt từ /e/ sang /ɪ/."],
+        ["dip-ai","/aɪ/","my","Trượt từ âm mở sang /ɪ/."],
+        ["dip-oi","/ɔɪ/","boy","Trượt từ /ɔ/ sang /ɪ/."],
+        ["dip-au","/aʊ/","now","Trượt từ âm mở sang /ʊ/."],
+        ["dip-ou","/əʊ/","go","Trượt nhẹ từ /ə/ sang /ʊ/."],
+        ["dip-ia","/ɪə/","ear","Trượt từ /ɪ/ sang /ə/."],
+        ["dip-ea","/eə/","air","Trượt từ /e/ sang /ə/."],
+        ["dip-ua","/ʊə/","tour","Trượt từ /ʊ/ sang /ə/."]
       ]},
       { id: "cons", t: "IV. Phụ âm (24)", a: [
-        ["cons-p","/p/","Vô thanh: mím môi rồi bật hơi."],["cons-b","/b/","Hữu thanh: rung cổ khi bật môi."],
-        ["cons-t","/t/","Vô thanh: đầu lưỡi chạm lợi trên bật ra."],["cons-d","/d/","Hữu thanh: rung cổ, lưỡi chạm lợi trên."],
-        ["cons-k","/k/","Vô thanh: gốc lưỡi chạm ngạc mềm bật ra."],["cons-g","/ɡ/","Hữu thanh: rung cổ ở gốc lưỡi."],
-        ["cons-tf","/tʃ/","Vô thanh: bật kết hợp xát nhẹ như 'ch'."],["cons-d3","/dʒ/","Hữu thanh: bật xát tương ứng, rung cổ."],
-        ["cons-f","/f/","Vô thanh: môi dưới chạm nhẹ răng trên thổi hơi."],["cons-v","/v/","Hữu thanh: môi dưới chạm răng trên, rung cổ."],
-        ["cons-theta","/θ/","Vô thanh: lưỡi nhẹ giữa 2 hàm răng."],["cons-eth","/ð/","Hữu thanh: lưỡi giữa 2 răng, rung cổ."],
-        ["cons-s","/s/","Vô thanh: luồng hơi mảnh qua kẽ răng."],["cons-z","/z/","Hữu thanh: như /s/ nhưng rung cổ."],
-        ["cons-sh","/ʃ/","Vô thanh: hơi tròn môi, thổi hơi rộng."],["cons-zh","/ʒ/","Hữu thanh: như /ʃ/ nhưng rung cổ."],
-        ["cons-h","/h/","Vô thanh: thở ra nhẹ từ cổ họng."],["cons-m","/m/","Mũi: khép môi, đẩy hơi qua mũi."],
-        ["cons-n","/n/","Mũi: lưỡi chạm lợi trên, hơi qua mũi."],["cons-ng","/ŋ/","Mũi: gốc lưỡi chạm ngạc mềm, hơi qua mũi."],
-        ["cons-l","/l/","Bên: lưỡi chạm lợi trên, hơi lướt 2 bên."],["cons-r","/r/","Cuộn nhẹ đầu lưỡi về phía sau, không chạm lợi."],
-        ["cons-j","/j/","Bán nguyên âm: bắt đầu gần /iː/ rồi lướt."],["cons-w","/w/","Bán nguyên âm: chu môi tròn rồi lướt nhanh."]
+        ["cons-p","/p/","p","Vô thanh: mím môi rồi bật hơi."],
+        ["cons-b","/b/","b","Hữu thanh: rung cổ khi bật môi."],
+        ["cons-t","/t/","t","Vô thanh: đầu lưỡi chạm lợi trên bật ra."],
+        ["cons-d","/d/","d","Hữu thanh: rung cổ, lưỡi chạm lợi trên."],
+        ["cons-k","/k/","k","Vô thanh: gốc lưỡi chạm ngạc mềm bật ra."],
+        ["cons-g","/ɡ/","g","Hữu thanh: rung cổ ở gốc lưỡi."],
+        ["cons-tf","/tʃ/","ch","Vô thanh: bật kết hợp xát nhẹ như 'ch'."],
+        ["cons-d3","/dʒ/","j","Hữu thanh: bật xát tương ứng, rung cổ."],
+        ["cons-f","/f/","f","Vô thanh: môi dưới chạm nhẹ răng trên thổi hơi."],
+        ["cons-v","/v/","v","Hữu thanh: môi dưới chạm răng trên, rung cổ."],
+        ["cons-theta","/θ/","th","Vô thanh: lưỡi nhẹ giữa 2 hàm răng."],
+        ["cons-eth","/ð/","the","Hữu thanh: lưỡi giữa 2 răng, rung cổ."],
+        ["cons-s","/s/","s","Vô thanh: luồng hơi mảnh qua kẽ răng."],
+        ["cons-z","/z/","z","Hữu thanh: như /s/ nhưng rung cổ."],
+        ["cons-sh","/ʃ/","sh","Vô thanh: hơi tròn môi, thổi hơi rộng."],
+        ["cons-zh","/ʒ/","measure","Hữu thanh: như /ʃ/ nhưng rung cổ."],
+        ["cons-h","/h/","h","Vô thanh: thở ra nhẹ từ cổ họng."],
+        ["cons-m","/m/","m","Mũi: khép môi, đẩy hơi qua mũi."],
+        ["cons-n","/n/","n","Mũi: lưỡi chạm lợi trên, hơi qua mũi."],
+        ["cons-ng","/ŋ/","ng","Mũi: gốc lưỡi chạm ngạc mềm, hơi qua mũi."],
+        ["cons-l","/l/","l","Bên: lưỡi chạm lợi trên, hơi lướt 2 bên."],
+        ["cons-r","/r/","r","Cuộn nhẹ đầu lưỡi về phía sau, không chạm lợi."],
+        ["cons-j","/j/","y","Bán nguyên âm: bắt đầu gần /iː/ rồi lướt."],
+        ["cons-w","/w/","w","Bán nguyên âm: chu môi tròn rồi lướt nhanh."]
       ]}
     ];
-          const box = document.getElementById("box");
+
+    const box = document.getElementById("box");
+
+    function loadVoices() {
+      if (!synth) return;
+      voices = synth.getVoices() || [];
+    }
+    loadVoices();
+    if (synth && typeof synth.onvoiceschanged !== "undefined") {
+      synth.onvoiceschanged = loadVoices;
+    }
 
     function draw() {
       box.innerHTML = GROUPS.map(g => `
         <section class="sec" data-g="${g.id}">
           <h2>${g.t}</h2>
-          <div class="grid">${g.a.map(([id,sym,tip]) => `
+          <div class="grid">${g.a.map(([id,sym,sayTxt,tip]) => `
             <div class="card" id="c-${id}">
               <div><div class="sym">${sym}</div><div class="tip">${tip}</div></div>
-              <button class="go" onclick="playA('${id}')">▶ Nghe</button>
+              <button class="go" onclick="playA('${id}','${sayTxt}')">▶ Nghe</button>
             </div>`).join("")}</div>
         </section>`).join("");
     }
 
-    function playA(id) {
+    function playA(id, sayTxt) {
       document.querySelectorAll(".card").forEach(c => c.classList.remove("sel"));
       document.getElementById("c-" + id)?.classList.add("sel");
-      stopA();
-
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      ctx = new AudioCtx();
-      if (ctx.state === "suspended") ctx.resume();
-
-      const [fStart, fEnd, baseDur, type] = TONES[id] || [350, 350, 0.2, "sine"];
-      const dur = baseDur / rate;
-      const now = ctx.currentTime;
-
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(fStart, now);
-      osc.frequency.linearRampToValueAtTime(fEnd, now + dur);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.25, now + Math.min(0.02, dur * 0.2));
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + dur + 0.01);
+      if (!synth) return;
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(sayTxt);
+      u.lang = "en-US";
+      u.rate = rate;
+      const v = voices.find(x => x.lang && x.lang.toLowerCase().startsWith("en"));
+      if (v) u.voice = v;
+      synth.speak(u);
     }
 
     function stopA() {
-      if (ctx) {
-        ctx.close().catch(() => {});
-        ctx = null;
-      }
+      if (synth) synth.cancel();
     }
 
     function setSpd() {
@@ -165,3 +138,4 @@
   </script>
 </body>
 </html>
+    

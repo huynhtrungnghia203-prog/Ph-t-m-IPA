@@ -3,72 +3,141 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trang vuốt lên xuống</title>
+  <title>Bảng 44 Âm IPA</title>
   <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #111827;
-      color: #f9fafb;
-      text-align: center;
-    }
-    .box {
-      min-height: 75vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 24px;
-      border-bottom: 1px solid #374151;
-    }
-    .box:nth-child(2) { background: #1e293b; }
-    .box:nth-child(3) { background: #0f172a; }
-    .box:nth-child(4) { background: #172554; }
-    h1, h2 { margin: 0 0 12px; }
-    p { color: #cbd5e1; max-width: 420px; }
-    button {
-      margin-top: 16px;
-      padding: 10px 20px;
-      border: none;
-      border-radius: 8px;
-      background: #22c55e;
-      color: #052e16;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #fff; color: #000; margin: 0; padding: 14px; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    header { border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 14px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    p { font-size: 14px; margin: 0; }
+    .bar, .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .bar { border: 1.5px solid #000; padding: 8px 10px; }
+    button { font-size: 14px; font-weight: bold; padding: 8px 12px; border: 1.5px solid #000; background: #fff; color: #000; cursor: pointer; }
+    button.on, button.go { background: #000; color: #fff; }
+    .sec { margin-bottom: 22px; }
+    h2 { font-size: 16px; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1.5px solid #000; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .card { border: 1.5px solid #000; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .card.sel { outline: 3px solid #000; }
+    .sym { font-size: 22px; font-weight: bold; margin-bottom: 6px; }
+    .tip { font-size: 14px; margin-bottom: 10px; }
+    .hide { display: none; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h1>Phần 1</h1>
-    <p>Hãy dùng ngón tay vuốt lên hoặc cuộn chuột xuống để đi tiếp.</p>
-    <button onclick="bip()">Bấm kêu thử</button>
+  <div class="wrap">
+    <header>
+      <h1>BẢNG 44 ÂM IPA</h1>
+      <p>Nguyên âm ngắn, dài, đôi và phụ âm — Phát file MP3 trong thư mục ./audio/</p>
+    </header>
+    <div class="bar">
+      <button id="spd" onclick="setSpd()">Tốc độ: 1.0x</button>
+      <button onclick="stopA()">Dừng</button>
+      <span id="st">Sẵn sàng.</span>
+    </div>
+    <nav class="tabs">
+      <button class="tab on" onclick="filt('all',this)">Tất cả (44)</button>
+      <button class="tab" onclick="filt('short',this)">Ngắn (7)</button>
+      <button class="tab" onclick="filt('long',this)">Dài (5)</button>
+      <button class="tab" onclick="filt('dip',this)">Đôi (8)</button>
+      <button class="tab" onclick="filt('cons',this)">Phụ âm (24)</button>
+    </nav>
+    <main id="box"></main>
   </div>
+  <audio id="pl" preload="none"></audio>
+    <script>
+    const DIR = "./audio/";
+    const GROUPS = [
+      { id: "short", t: "I. Nguyên âm ngắn (7)", a: [
+        ["short-i","/ɪ/","Ngắn, dứt khoát, miệng hơi mở."],
+        ["short-e","/e/","Miệng mở vừa, lưỡi hạ thấp hơn /ɪ/."],
+        ["short-ae","/æ/","Miệng mở rộng, đè nhẹ lưỡi."],
+        ["short-v","/ʌ/","Ngắn, gọn, thả lỏng giữa miệng."],
+        ["short-u","/ʊ/","Ngắn, tròn môi nhẹ, không kéo dài."],
+        ["short-o","/ɒ/","Ngắn, mở miệng rộng, tròn môi nhẹ."],
+        ["schwa","/ə/","Âm e ngược: nhẹ, ngắn, không nhấn."]
+      ]},
+      { id: "long", t: "II. Nguyên âm dài (5)", a: [
+        ["long-i","/iː/","Kéo dài hơi, khóe miệng hơi căng."],
+        ["long-a","/ɑː/","Kéo dài hơi, mở rộng miệng, lưỡi hạ sâu."],
+        ["long-o","/ɔː/","Kéo dài hơi, tròn môi rõ hơn /ɒ/."],
+        ["long-u","/uː/","Kéo dài hơi, chu môi tròn về trước."],
+        ["long-er","/ɜː/","Kéo dài hơi, giữ lưỡi ở giữa."]
+      ]},
+      { id: "dip", t: "III. Nguyên âm đôi (8)", a: [
+        ["dip-ei","/eɪ/","Trượt mượt từ /e/ sang /ɪ/."],
+        ["dip-ai","/aɪ/","Trượt từ âm mở sang /ɪ/."],
+        ["dip-oi","/ɔɪ/","Trượt từ /ɔ/ sang /ɪ/."],
+        ["dip-au","/aʊ/","Trượt từ âm mở sang /ʊ/."],
+        ["dip-ou","/əʊ/","Trượt nhẹ từ /ə/ sang /ʊ/."],
+        ["dip-ia","/ɪə/","Trượt từ /ɪ/ sang /ə/."],
+        ["dip-ea","/eə/","Trượt từ /e/ sang /ə/."],
+        ["dip-ua","/ʊə/","Trượt từ /ʊ/ sang /ə/."]
+      ]},
+      { id: "cons", t: "IV. Phụ âm (24)", a: [
+        ["cons-p","/p/","Vô thanh: mím môi rồi bật hơi."],
+        ["cons-b","/b/","Hữu thanh: rung cổ khi bật môi."],
+        ["cons-t","/t/","Vô thanh: đầu lưỡi chạm lợi trên bật ra."],
+        ["cons-d","/d/","Hữu thanh: rung cổ, lưỡi chạm lợi trên."],
+        ["cons-k","/k/","Vô thanh: gốc lưỡi chạm ngạc mềm bật ra."],
+        ["cons-g","/ɡ/","Hữu thanh: rung cổ ở gốc lưỡi."],
+        ["cons-tf","/tʃ/","Vô thanh: bật kết hợp xát nhẹ như 'ch'."],
+        ["cons-d3","/dʒ/","Hữu thanh: bật xát tương ứng, rung cổ."],
+        ["cons-f","/f/","Vô thanh: môi dưới chạm răng trên thổi hơi."],
+        ["cons-v","/v/","Hữu thanh: môi dưới chạm răng trên, rung cổ."],
+        ["cons-theta","/θ/","Vô thanh: lưỡi nhẹ giữa 2 hàm răng."],
+        ["cons-eth","/ð/","Hữu thanh: lưỡi giữa 2 răng, rung cổ."],
+        ["cons-s","/s/","Vô thanh: luồng hơi mảnh qua kẽ răng."],
+        ["cons-z","/z/","Hữu thanh: như /s/ nhưng rung cổ."],
+        ["cons-sh","/ʃ/","Vô thanh: hơi tròn môi, thổi hơi rộng."],
+        ["cons-zh","/ʒ/","Hữu thanh: như /ʃ/ nhưng rung cổ."],
+        ["cons-h","/h/","Vô thanh: thở ra nhẹ từ cổ họng."],
+        ["cons-m","/m/","Mũi: khép môi, đẩy hơi qua mũi."],
+        ["cons-n","/n/","Mũi: lưỡi chạm lợi trên, hơi qua mũi."],
+        ["cons-ng","/ŋ/","Mũi: gốc lưỡi chạm ngạc mềm, hơi qua mũi."],
+        ["cons-l","/l/","Bên: lưỡi chạm lợi trên, hơi lướt 2 bên."],
+        ["cons-r","/r/","Cuộn nhẹ đầu lưỡi về sau, không chạm lợi."],
+        ["cons-j","/j/","Bán nguyên âm: bắt đầu gần /iː/ rồi lướt."],
+        ["cons-w","/w/","Bán nguyên âm: chu môi tròn rồi lướt nhanh."]
+      ]}
+    ];
 
-  <div class="box">
-    <h2>Phần 2</h2>
-    <p>Nội dung dài nhiều phần thì trang web tự động có thanh cuộn và cho vuốt lên xuống.</p>
-  </div>
+    const box = document.getElementById("box"), pl = document.getElementById("pl"), st = document.getElementById("st"), spdBtn = document.getElementById("spd");
+    let rate = 1.0;
 
-  <div class="box">
-    <h2>Phần 3</h2>
-    <p>Bạn có thể sửa chữ, thêm thẻ hoặc đổi màu nền tùy thích.</p>
-  </div>
-
-  <div class="box">
-    <h2>Phần 4 (Cuối trang)</h2>
-    <p>Vuốt lên để quay lại đầu trang.</p>
-    <button onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">Lên đầu trang</button>
-  </div>
-
-  <script>
-    function bip() {
-      const c = new (window.AudioContext || window.webkitAudioContext)();
-      const o = c.createOscillator();
-      o.connect(c.destination);
-      o.start();
-      o.stop(c.currentTime + 0.15);
+    function draw() {
+      box.innerHTML = GROUPS.map(g => `
+        <section class="sec" data-g="${g.id}">
+          <h2>${g.t}</h2>
+          <div class="grid">${g.a.map(([id,sym,tip]) => `
+            <div class="card" id="c-${id}">
+              <div><div class="sym">${sym}</div><div class="tip">${tip}</div></div>
+              <button class="go" onclick="playA('${id}','${sym}')">▶ Nghe</button>
+            </div>`).join("")}</div>
+        </section>`).join("");
     }
+
+    function playA(id, sym) {
+      const src = `${DIR}${id}.mp3`;
+      pl.pause(); pl.src = src; pl.playbackRate = rate;
+      st.textContent = `Đang phát ${sym} (${rate}x)...`;
+      document.querySelectorAll(".card").forEach(c => c.classList.remove("sel"));
+      document.getElementById("c-" + id)?.classList.add("sel");
+      pl.play().catch(() => { st.textContent = `Thiếu file ${src}`; });
+    }
+
+    function stopA() { pl.pause(); pl.currentTime = 0; st.textContent = "Đã dừng."; }
+    function setSpd() { rate = rate === 1.0 ? 0.75 : 1.0; pl.playbackRate = rate; spdBtn.textContent = `Tốc độ: ${rate}x`; }
+    function filt(g, btn) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      document.querySelectorAll(".sec").forEach(s => s.classList.toggle("hide", g !== "all" && s.dataset.g !== g));
+    }
+
+    draw();
+    const q = new URLSearchParams(location.search).get("sound");
+    if (q) { const el = document.getElementById("c-" + q); el?.classList.add("sel"); el?.scrollIntoView({block:"center"}); }
   </script>
 </body>
 </html>

@@ -10,6 +10,7 @@
     .wrap { max-width: 820px; margin: 0 auto; }
     header { border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 14px; }
     h1 { font-size: 22px; margin: 0; }
+    .ai-banner { font-size: 16px; font-weight: bold; text-align: center; border: 2px solid #000; padding: 10px; margin: 12px 0 14px; text-transform: uppercase; letter-spacing: 0.4px; }
     .bar, .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
     .bar { border: 1.5px solid #000; padding: 8px 10px; }
     button { font-size: 14px; font-weight: bold; padding: 8px 12px; border: 1.5px solid #000; background: #fff; color: #000; cursor: pointer; }
@@ -29,6 +30,7 @@
     <header>
       <h1>BẢNG 44 ÂM IPA</h1>
     </header>
+    <div class="ai-banner">TOÀN BỘ NỘI DUNG TRONG ĐÂY ĐỀU ĐƯỢC LÀM BỞI AI (GEMINI)</div>
     <div class="bar">
       <button id="spd" onclick="setSpd()">Tốc độ: 1.0x</button>
       <button onclick="stopA()">Dừng</button>
@@ -41,6 +43,7 @@
       <button class="tab" onclick="filt('cons',this)">Phụ âm (24)</button>
     </nav>
     <main id="box"></main>
+    <div class="ai-banner">TOÀN BỘ NỘI DUNG TRONG ĐÂY ĐỀU ĐƯỢC LÀM BỞI AI (GEMINI)</div>
   </div>
   <audio id="pl" preload="none"></audio>
     <script>
